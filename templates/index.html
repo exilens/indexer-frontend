@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>indeXer</title>
+  <meta name="description" content="Resolve names through an XNS indexer.">
+  <link rel="icon" href="/static/xns-logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <a class="xns-brand" href="https://xns.rocks" aria-label="XNS website">
+        <img src="/static/xns-logo.svg" alt="eXile Name System" width="136" height="102">
+      </a>
+      <a class="indexer-brand" href="/">
+        inde<span>X</span>er
+      </a>
+    </header>
+
+    <form method="get" action="/" role="search"{{if or .Result .Error}} class="with-result"{{end}}>
+      <label class="visually-hidden" for="name">XNS name</label>
+      <div class="search">
+        <input
+          id="name"
+          name="name"
+          type="text"
+          value="{{.Query}}"
+          placeholder="xns"
+          minlength="1"
+          maxlength="32"
+          pattern="[a-z0-9](?:[a-z0-9-]{0,30}[a-z0-9])?"
+          spellcheck="false"
+          autocapitalize="none"
+          autocomplete="off"
+          autofocus
+          required>
+        <button type="submit">Lookup</button>
+      </div>
+    </form>
+
+    {{if .Error}}
+    <section class="message error" aria-live="polite">
+      <strong>Lookup failed</strong>
+      <p>{{.Error}}</p>
+    </section>
+    {{else if .Result}}
+      {{if .Result.Found}}
+      <section class="result" aria-live="polite">
+        <h1 class="name">{{.Result.Name}}</h1>
+
+        <dl>
+          <div>
+            <dt>Owner key</dt>
+            <dd><code>{{.Result.OwnerKey}}</code></dd>
+          </div>
+          <div class="split">
+            <div>
+              <dt>Expiration height</dt>
+              <dd>{{.Result.ExpirationHeight}}</dd>
+            </div>
+            <div>
+              <dt>Remaining time</dt>
+              <dd>{{.Result.RemainingTime}}</dd>
+            </div>
+          </div>
+          <div>
+            <dt>Source transactions</dt>
+            <dd>
+              <ul>
+                {{range .Result.SourceTxIDs}}
+                <li><code>{{.}}</code></li>
+                {{end}}
+              </ul>
+            </dd>
+          </div>
+        </dl>
+      </section>
+      {{else}}
+      <section class="message missing" aria-live="polite">
+        <strong>{{.Result.Name}} is not claimed</strong>
+        <p>No active XNS record was found.</p>
+      </section>
+      {{end}}
+    {{end}}
+  </main>
+</body>
+</html>
